@@ -1,3 +1,4 @@
+DROP DATABASE IF EXISTS dtb_maintenance_system_cntt6;	
 CREATE DATABASE dtb_maintenance_system_cntt6;
 USE dtb_maintenance_system_cntt6;
 
@@ -82,6 +83,90 @@ INSERT INTO incident_reports VALUES
 (3,8004,3,'2024-05-20 11:10:00','Phát hiện đứt cáp ngầm nhẹ'),
 (4,8002,5,'2024-05-21 08:10:00','Đạt độ ổn định công suất'),
 (5,8005,4,'2024-05-21 09:05:00','Trạm dừng hoạt động ngoại cảnh');
+
+-- PHẦN 2: DML – INSERT, UPDATE, DELETE (25 ĐIỂM)
+-- Câu 2 – UPDATE & DELETE (10 điểm)
+SET SQL_SAFE_UPDATES = 0;
+
+UPDATE maintenance_orders AS mo
+INNER JOIN telecom_towers  AS tt
+ON mo.tower_id = tt.tower_id
+SET operation_cost = operation_cost * 1.1
+WHERE order_status = 'Excuted' AND YEAR(commission_date) < 2000;
+
+DELETE 
+FROM incident_reports
+WHERE reported_time < '2024-05-20';
+
+-- PHẦN 3: TRUY VẤN CƠ BẢN (15 ĐIỂM)
+/*
+Câu 1 (5 điểm): Liệt kê thông tin các kỹ sư gồm full_name, skill_level và safety_rating của những kỹ sư có điểm an toàn 
+(safety_rating) lớn hơn 4.7 hoặc thuộc bậc thợ "Bậc 4".
+*/
+SELECT full_name, skill_level, safety_rating
+FROM engineers
+WHERE safety_rating > 4.7
+OR skill_level = 'Bậc 4';
+
+
+
+-- cau 2
+SELECT tower_name, serial_number
+FROM telecom_towers
+WHERE commission_date BETWEEN "1998-01-01 " AND "2001-12-31"
+AND serial_number LIKE "SN-990%";
+
+
+SELECT order_id, scheduled_time, operation_cost
+FROM maintenance_orders
+ORDER BY operation_cost DESC
+LIMIT 2 OFFSET 2;
+
+-- PHẦN 4: TRUY VẤN NÂNG CAO (15 ĐIỂM)
+-- Câu 1
+SELECT tower_name, full_name, skill_level, , scheduled_time
+FROM telecom_towers AS tt
+INNER JOIN maintenance_orders AS mo
+ON tt.tower_id = mo.tower_id
+INNER JOIN engineers AS e
+ON e.engineer_id = mo.engineer_id;
+
+-- CÂU 2 
+SELECT full_name, SUM(operation_cost) as total
+FROM maintenance_orders m
+JOIN engineers e ON e.engineer_id = m.engineer_id 
+WHERE order_status = 'Executed'
+GROUP BY full_name
+HAVING SUM(operation_cost) > 50000;
+
+-- CAU 3
+SELECT engineer_id, full_name, safety_rating 
+FROM engineers
+WHERE safety_rating = (SELECT MAX(safety_rating) FROM engineers);
+
+-- PHẦN 5: INDEX & VIEW (10 ĐIỂM)
+CREATE INDEX idx_order_status_cost
+ON maintenance_orders (order_status,operation_cost);
+
+CREATE VIEW view_abc AS 
+SELECT e.full_name, COUNT(m.order_id), SUM(m.operation_cost)
+FROM  maintenance_orders m 
+JOIN engineers e 
+ON e.engineer_id = m.engineer_id 
+WHERE order_status <> 'Aborted'
+GROUP BY e.full_name;
+
+SELECT * FROM view_abc ;
+
+
+
+
+
+
+
+
+
+
 
 
 
