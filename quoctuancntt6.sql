@@ -158,8 +158,25 @@ GROUP BY e.full_name;
 
 SELECT * FROM view_abc ;
 
+-- PHẦN 6: TRIGGER (10 ĐIỂM)
+-- Câu 1
+DELIMITER //
+CREATE TRIGGER trigger_after_update_maintenance_orders
+AFTER UPDATE ON maintenance_orders
+FOR EACH ROW
+BEGIN
+	IF NEW.order_status = 'Executed' 
+		THEN
+			INSERT INTO incident_reports VALUES
+			(NULL, (SELECT log_id FROM technical_logs as t WHERE t.order_id = NEW.order_id),
+			 NEW.engineer_id, NOW(), 'System check completed');
+	END IF;
+END //
+DELIMITER ;
 
-
+UPDATE maintenance_orders
+SET order_status = 'Executed'
+WHERE order_id = 7001;
 
 
 
